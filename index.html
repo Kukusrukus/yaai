@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Цифровой двойник · AI Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #050508;
+  --cyan: #00F5FF;
+  --purple: #9B5DE5;
+  --pink: #FF006E;
+  --green: #06D6A0;
+  --yellow: #FFE347;
+  --white: #F0EEFF;
+  --dim: rgba(240,238,255,0.45);
+  --card: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.07);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Space Grotesk', sans-serif;
+  overflow-x: hidden;
+}
+
+/* ANIMATED BG MESH */
+.mesh {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.mesh-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.12;
+  animation: float 20s ease-in-out infinite;
+}
+.mb1 { width: 600px; height: 600px; background: var(--purple); top: -200px; left: -100px; animation-delay: 0s; }
+.mb2 { width: 500px; height: 500px; background: var(--cyan); top: 30%; right: -150px; animation-delay: -7s; }
+.mb3 { width: 400px; height: 400px; background: var(--pink); bottom: -100px; left: 30%; animation-delay: -14s; }
+.mb4 { width: 300px; height: 300px; background: var(--green); top: 60%; left: -50px; animation-delay: -3s; }
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -30px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.95); }
+}
+
+/* GRID OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* SLIDES */
+.slide {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 80px 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: 1px solid var(--border);
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.slide.visible { opacity: 1; transform: none; }
+
+/* NAV */
+.topnav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 100px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(5,5,8,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--cyan);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.nav-links {
+  display: flex;
+  gap: 4px;
+}
+.nav-link {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--dim);
+  padding: 6px 12px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.nav-link:hover, .nav-link.active {
+  color: var(--cyan);
+  border-color: rgba(0,245,255,0.3);
+  background: rgba(0,245,255,0.05);
+}
+
+/* COVER */
+#cover { padding-top: 140px; }
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(0,245,255,0.3);
+  background: rgba(0,245,255,0.06);
+  color: var(--cyan);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  margin-bottom: 48px;
+}
+.tag-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.cover-h1 {
+  font-size: clamp(52px, 7vw, 104px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -3px;
+  margin-bottom: 32px;
+}
+.grad-text {
+  background: linear-gradient(135deg, var(--cyan) 0%, var(--purple) 50%, var(--pink) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.cover-sub {
+  font-size: 18px;
+  color: var(--dim);
+  max-width: 560px;
+  line-height: 1.65;
+  margin-bottom: 72px;
+}
+
+.cover-stats {
+  display: flex;
+  gap: 48px;
+  padding-top: 48px;
+  border-top: 1px solid var(--border);
+}
+.cs-item {}
+.cs-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+.cs-val span { color: var(--cyan); }
+.cs-label {
+  font-size: 12px;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* SECTION HEAD */
+.s-chip {
+  display: inline-block;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 2px;
+  margin-bottom: 24px;
+}
+.chip-purple { background: rgba(155,93,229,0.15); color: var(--purple); border: 1px solid rgba(155,93,229,0.3); }
+.chip-cyan { background: rgba(0,245,255,0.08); color: var(--cyan); border: 1px solid rgba(0,245,255,0.25); }
+.chip-pink { background: rgba(255,0,110,0.1); color: var(--pink); border: 1px solid rgba(255,0,110,0.25); }
+.chip-green { background: rgba(6,214,160,0.1); color: var(--green); border: 1px solid rgba(6,214,160,0.25); }
+.chip-yellow { background: rgba(255,227,71,0.1); color: var(--yellow); border: 1px solid rgba(255,227,71,0.25); }
+
+.s-title {
+  font-size: clamp(36px, 4.5vw, 64px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  margin-bottom: 52px;
+}
+
+/* PROBLEM */
+.prob-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+}
+.prob-card {
+  background: var(--bg);
+  padding: 36px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s;
+}
+.prob-card:hover { background: rgba(255,255,255,0.02); }
+.prob-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.pc1::before { background: linear-gradient(90deg, var(--pink), transparent); }
+.pc2::before { background: linear-gradient(90deg, var(--purple), transparent); }
+.pc3::before { background: linear-gradient(90deg, var(--cyan), transparent); }
+.pc4::before { background: linear-gradient(90deg, var(--yellow), transparent); }
+
+.prob-n {
+  font-family: 'Space Mono', monospace;
+  font-size: 56px;
+  font-weight: 700;
+  opacity: 0.07;
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.prob-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.prob-desc { font-size: 13px; color: var(--dim); line-height: 1.6; }
+
+/* FLOW / SOLUTION */
+.flow-row {
+  display: flex;
+  gap: 1px;
+  background: var(--border);
+}
+.flow-card {
+  flex: 1;
+  background: var(--bg);
+  padding: 32px 24px;
+  position: relative;
+  overflow: hidden;
+}
+.flow-card::after {
+  content: '→';
+  position: absolute;
+  right: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  color: var(--purple);
+  z-index: 2;
+  background: var(--bg);
+  padding: 0 4px;
+}
+.flow-card:last-child::after { display: none; }
+.flow-emoji { font-size: 32px; margin-bottom: 16px; }
+.flow-t { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--cyan); margin-bottom: 10px; letter-spacing: 1px; }
+.flow-d { font-size: 13px; color: var(--dim); line-height: 1.55; }
+
+/* TECH */
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+}
+.tech-card {
+  background: var(--bg);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s;
+}
+.tech-card:hover { background: rgba(155,93,229,0.04); }
+.tech-glow {
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.15;
+}
+.tech-name {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.tech-role { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.tech-desc { font-size: 12px; color: var(--dim); line-height: 1.55; }
+
+/* PIPELINE */
+.pipeline {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 32px 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 24px 32px;
+  overflow-x: auto;
+}
+.pipe-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 20px;
+}
+.pipe-icon {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+}
+.pipe-label { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--dim); letter-spacing: 1px; text-align: center; }
+.pipe-arr { color: var(--purple); font-size: 20px; flex-shrink: 0; padding: 0 8px; margin-bottom: 24px; }
+
+/* BIG METRICS */
+.big-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  margin-bottom: 1px;
+}
+.big-card {
+  background: var(--bg);
+  padding: 40px 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.big-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.big-card:hover::before { opacity: 1; }
+.bc1::before { background: radial-gradient(circle at 50% 0%, rgba(0,245,255,0.06), transparent 60%); }
+.bc2::before { background: radial-gradient(circle at 50% 0%, rgba(155,93,229,0.08), transparent 60%); }
+.bc3::before { background: radial-gradient(circle at 50% 0%, rgba(255,0,110,0.06), transparent 60%); }
+.bc4::before { background: radial-gradient(circle at 50% 0%, rgba(6,214,160,0.07), transparent 60%); }
+
+.big-num {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 8px;
+  font-family: 'Space Mono', monospace;
+}
+.big-label { font-size: 12px; color: var(--dim); line-height: 1.4; }
+
+/* RESULTS LIST */
+.results-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+}
+.r-item {
+  background: var(--bg);
+  padding: 20px 24px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.r-check { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.r-text { font-size: 14px; color: var(--dim); line-height: 1.5; }
+.r-text strong { color: var(--white); }
+
+/* BEFORE/AFTER */
+.ba-wrap {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.ba-col-head {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.before-h { color: rgba(255,0,110,0.7); }
+.after-h { color: var(--green); }
+.ba-row {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ba-lbl { font-size: 11px; color: var(--dim); margin-bottom: 4px; font-family: 'Space Mono', monospace; }
+.ba-val { font-size: 22px; font-weight: 700; font-family: 'Space Mono', monospace; }
+.bad-v { color: rgba(255,255,255,0.2); }
+.good-v { color: var(--green); }
+.arr-col {
+  display: flex; flex-direction: column; padding-top: 52px;
+}
+.arr-i {
+  height: 57px; display: flex; align-items: center; justify-content: center;
+  color: var(--purple); font-size: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* CLOSING */
+#closing {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 100px;
+}
+.closing-h {
+  font-size: clamp(40px, 6vw, 84px);
+  font-weight: 700;
+  line-height: 1.0;
+  letter-spacing: -3px;
+  margin-bottom: 24px;
+}
+.closing-sub {
+  font-size: 16px;
+  color: var(--dim);
+  max-width: 480px;
+  line-height: 1.65;
+  margin-bottom: 56px;
+}
+.pills { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 64px; }
+.pill {
+  border: 1px solid var(--border);
+  padding: 10px 20px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 1px;
+  transition: all 0.2s;
+}
+.pill:hover { border-color: var(--purple); color: var(--purple); }
+
+.contact-block {
+  border: 1px solid rgba(0,245,255,0.2);
+  background: rgba(0,245,255,0.04);
+  padding: 24px 48px;
+  display: inline-block;
+}
+.contact-lbl {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: rgba(0,245,255,0.5);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.contact-email {
+  font-family: 'Space Mono', monospace;
+  font-size: 18px;
+  color: var(--cyan);
+  text-decoration: none;
+  letter-spacing: 1px;
+}
+.contact-email:hover { text-shadow: 0 0 20px rgba(0,245,255,0.5); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--purple); }
+
+@media (max-width: 768px) {
+  .slide { padding: 80px 24px; }
+  .topnav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  .prob-grid, .tech-grid, .big-grid, .results-list { grid-template-columns: 1fr; }
+  .flow-row { flex-direction: column; }
+  .flow-card::after { display: none; }
+  .ba-wrap { grid-template-columns: 1fr; }
+  .arr-col { display: none; }
+  .cover-stats { flex-wrap: wrap; gap: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div class="mesh">
+  <div class="mesh-blob mb1"></div>
+  <div class="mesh-blob mb2"></div>
+  <div class="mesh-blob mb3"></div>
+  <div class="mesh-blob mb4"></div>
+</div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="logo">AI · Digital Twin</div>
+  <div class="nav-links" id="navLinks"></div>
+</nav>
+
+<!-- SLIDE 1: COVER -->
+<section class="slide" id="s0" data-label="Обзор">
+  <div class="tag-pill"><div class="tag-dot"></div>Креативное решение · ИИ + Контент + Дизайн</div>
+  <h1 class="cover-h1">
+    <span class="grad-text">Цифровой<br>двойник</span><br>
+    <span style="color:var(--white)">эксперта</span>
+  </h1>
+  <p class="cover-sub">Система масштабирования экспертного голоса — от голосовой заметки до готовой статьи в Ведомостях за 40 минут. Без потери авторского стиля.</p>
+  <div class="cover-stats">
+    <div class="cs-item"><div class="cs-val"><span>5</span>×</div><div class="cs-label">ускорение производства</div></div>
+    <div class="cs-item"><div class="cs-val"><span>5</span>+</div><div class="cs-label">площадок с 1 инфоповода</div></div>
+    <div class="cs-item"><div class="cs-val"><span>0</span></div><div class="cs-label">пропущенных инфоповодов</div></div>
+    <div class="cs-item"><div class="cs-val"><span>2</span> мес</div><div class="cs-label">в производстве</div></div>
+  </div>
+</section>
+
+<!-- SLIDE 2: PROBLEM -->
+<section class="slide" id="s1" data-label="Проблема">
+  <div class="s-chip chip-pink">01 — Проблема</div>
+  <h2 class="s-title">Экспертиза есть.<br><span class="grad-text">Скорости нет.</span></h2>
+  <div class="prob-grid">
+    <div class="prob-card pc1">
+      <div class="prob-n">01</div>
+      <div class="prob-title">Медленная реакция</div>
+      <p class="prob-desc">От появления новости до публикации комментария — 1–2 дня. Новостной цикл не ждёт.</p>
+    </div>
+    <div class="prob-card pc2">
+      <div class="prob-n">02</div>
+      <div class="prob-title">Дорогое производство</div>
+      <p class="prob-desc">Одна статья — 3–5 часов редактора плюс несколько итераций согласования с экспертом.</p>
+    </div>
+    <div class="prob-card pc3">
+      <div class="prob-n">03</div>
+      <div class="prob-title">Узкий охват</div>
+      <p class="prob-desc">Один инфоповод → 1–2 площадки. Форматы под Ведомости, Телеграм, LinkedIn — отдельные циклы.</p>
+    </div>
+    <div class="prob-card pc4">
+      <div class="prob-n">04</div>
+      <div class="prob-title">Упущенные мероприятия</div>
+      <p class="prob-desc">Дедлайны заявок на спикерство проходили незамеченными — не было мониторинга.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3: SOLUTION -->
+<section class="slide" id="s2" data-label="Решение">
+  <div class="s-chip chip-purple">02 — Решение</div>
+  <h2 class="s-title">Не замена.<br><span class="grad-text">Усиление.</span></h2>
+  <div class="flow-row">
+    <div class="flow-card">
+      <div class="flow-emoji">🎙</div>
+      <div class="flow-t">Сбор базы</div>
+      <p class="flow-d">Расшифровки выступлений, интервью, голосовые заметки, колонки — структурированы как система позиций, не просто документы.</p>
+    </div>
+    <div class="flow-card">
+      <div class="flow-emoji">🧠</div>
+      <div class="flow-t">Извлечение голоса</div>
+      <p class="flow-d">Claude извлекает тезисы, аргументы, характерные обороты. Табуированные темы зафиксированы. Память — между сессиями.</p>
+    </div>
+    <div class="flow-card">
+      <div class="flow-emoji">✍️</div>
+      <div class="flow-t">Генерация × 5</div>
+      <p class="flow-d">Один инфоповод → статья, пост, комментарий, скрипт кружка, LinkedIn — одновременно, в голосе эксперта.</p>
+    </div>
+    <div class="flow-card">
+      <div class="flow-emoji">✅</div>
+      <div class="flow-t">Фактчек + правка</div>
+      <p class="flow-d">Цифры, даты, формулировки законов — проверяются автоматически. Финал — за редактором. Human-in-the-loop обязателен.</p>
+    </div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="pipeline">
+    <div class="pipe-step">
+      <div class="pipe-icon" style="background:rgba(0,245,255,0.08);border-color:rgba(0,245,255,0.2)">🎙</div>
+      <div class="pipe-label">Whisper<br>транскрипт</div>
+    </div>
+    <div class="pipe-arr">→</div>
+    <div class="pipe-step">
+      <div class="pipe-icon" style="background:rgba(155,93,229,0.08);border-color:rgba(155,93,229,0.2)">🧠</div>
+      <div class="pipe-label">Claude<br>позиция</div>
+    </div>
+    <div class="pipe-arr">→</div>
+    <div class="pipe-step">
+      <div class="pipe-icon" style="background:rgba(255,0,110,0.08);border-color:rgba(255,0,110,0.2)">✍️</div>
+      <div class="pipe-label">Claude<br>форматы</div>
+    </div>
+    <div class="pipe-arr">→</div>
+    <div class="pipe-step">
+      <div class="pipe-icon" style="background:rgba(255,227,71,0.08);border-color:rgba(255,227,71,0.2)">🔍</div>
+      <div class="pipe-label">Web Search<br>фактчек</div>
+    </div>
+    <div class="pipe-arr">→</div>
+    <div class="pipe-step">
+      <div class="pipe-icon" style="background:rgba(6,214,160,0.08);border-color:rgba(6,214,160,0.2)">👤</div>
+      <div class="pipe-label">Редактор<br>финал</div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4: TECH -->
+<section class="slide" id="s3" data-label="Технологии">
+  <div class="s-chip chip-cyan">03 — Технологии</div>
+  <h2 class="s-title">Несколько моделей.<br><span class="grad-text">Одна цепочка.</span></h2>
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tech-glow" style="background:var(--purple)"></div>
+      <div class="tech-name" style="color:var(--purple)">Claude Sonnet</div>
+      <div class="tech-role">Генерация и фактчек</div>
+      <p class="tech-desc">Основная модель. Создание текстов, извлечение позиций, проверка фактов, адаптация под площадку. 21 запись в памяти эксперта.</p>
+    </div>
+    <div class="tech-card">
+      <div class="tech-glow" style="background:var(--cyan)"></div>
+      <div class="tech-name" style="color:var(--cyan)">Whisper</div>
+      <div class="tech-role">Транскрибация</div>
+      <p class="tech-desc">Голосовые заметки и записи выступлений → текст → структурированные тезисы. Вход — аудио, выход — позиция.</p>
+    </div>
+    <div class="tech-card">
+      <div class="tech-glow" style="background:var(--green)"></div>
+      <div class="tech-name" style="color:var(--green)">DuckDuckGo + BS4</div>
+      <div class="tech-role">Мониторинг мероприятий</div>
+      <p class="tech-desc">49 поисковых запросов, парсинг 26 сайтов с афишами, фильтрация по EVENT_MARKERS, retry-логика при таймаутах.</p>
+    </div>
+    <div class="tech-card">
+      <div class="tech-glow" style="background:var(--yellow)"></div>
+      <div class="tech-name" style="color:var(--yellow)">Web Search Tool</div>
+      <div class="tech-role">Верификация фактов</div>
+      <p class="tech-desc">Перед финализацией каждого материала — проверка цифр, дат, статусов законов. 289-ФЗ, ставки НПД, данные ФНС.</p>
+    </div>
+    <div class="tech-card">
+      <div class="tech-glow" style="background:var(--pink)"></div>
+      <div class="tech-name" style="color:var(--pink)">Memory API</div>
+      <div class="tech-role">Персистентность</div>
+      <p class="tech-desc">21 запись: позиции по темам, правила, биография, экспертные тезисы. Контекст сохраняется между любыми сессиями.</p>
+    </div>
+    <div class="tech-card">
+      <div class="tech-glow" style="background:var(--purple)"></div>
+      <div class="tech-name" style="color:var(--purple)">Python</div>
+      <div class="tech-role">Автоматизация</div>
+      <p class="tech-desc">Скрипт мониторинга мероприятий, дайджест для Claude, сбор и дедупликация — запускается вручную раз в неделю.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: RESULTS -->
+<section class="slide" id="s4" data-label="Результаты">
+  <div class="s-chip chip-green">04 — Результаты</div>
+  <h2 class="s-title">Быстрее. Шире.<br><span class="grad-text">Точнее.</span></h2>
+  <div class="big-grid">
+    <div class="big-card bc1">
+      <div class="big-num" style="color:var(--cyan)">5×</div>
+      <div class="big-label">ускорение производства статьи</div>
+    </div>
+    <div class="big-card bc2">
+      <div class="big-num" style="color:var(--purple)">5+</div>
+      <div class="big-label">площадок с одного инфоповода</div>
+    </div>
+    <div class="big-card bc3">
+      <div class="big-num" style="color:var(--pink)">0</div>
+      <div class="big-label">пропущенных инфоповодов за период</div>
+    </div>
+    <div class="big-card bc4">
+      <div class="big-num" style="color:var(--green)">49</div>
+      <div class="big-label">поисковых запросов в мониторинге</div>
+    </div>
+  </div>
+  <div class="results-list" style="margin-top:1px">
+    <div class="r-item"><span class="r-check" style="color:var(--cyan)">✓</span><p class="r-text"><strong>2 авторские статьи</strong> с фактчеком опубликованы (VC.ru, Ведомости)</p></div>
+    <div class="r-item"><span class="r-check" style="color:var(--purple)">✓</span><p class="r-text"><strong>4 инфоповода</strong> закрыты комментарием в день появления новости</p></div>
+    <div class="r-item"><span class="r-check" style="color:var(--green)">✓</span><p class="r-text"><strong>15 верифицированных публикаций</strong> в медиамониторинге 2025–2026</p></div>
+    <div class="r-item"><span class="r-check" style="color:var(--pink)">✓</span><p class="r-text"><strong>21 запись в памяти</strong>: позиции, биография, правила — перенос между сессиями</p></div>
+    <div class="r-item"><span class="r-check" style="color:var(--yellow)">✓</span><p class="r-text"><strong>Еженедельный дайджест</strong>: 26 сайтов, релевантность, дедлайны заявок</p></div>
+    <div class="r-item"><span class="r-check" style="color:var(--cyan)">✓</span><p class="r-text"><strong>Голос эксперта сохранён</strong>: табу, позиции, стиль — противоречий с архивом нет</p></div>
+  </div>
+</section>
+
+<!-- SLIDE 6: BEFORE/AFTER -->
+<section class="slide" id="s5" data-label="До / После">
+  <div class="s-chip chip-yellow">05 — До / После</div>
+  <h2 class="s-title">Цифры<br><span class="grad-text">говорят.</span></h2>
+  <div class="ba-wrap">
+    <div>
+      <div class="ba-col-head before-h">До</div>
+      <div class="ba-row"><div class="ba-lbl">Время производства статьи</div><div class="ba-val bad-v">3–5 ч</div></div>
+      <div class="ba-row"><div class="ba-lbl">Реакция на инфоповод</div><div class="ba-val bad-v">1–2 дня</div></div>
+      <div class="ba-row"><div class="ba-lbl">Охват площадок / инфоповод</div><div class="ba-val bad-v">1–2</div></div>
+      <div class="ba-row"><div class="ba-lbl">Мониторинг мероприятий</div><div class="ba-val bad-v">Вручную</div></div>
+      <div class="ba-row"><div class="ba-lbl">Фактчек</div><div class="ba-val bad-v">Не системный</div></div>
+    </div>
+    <div class="arr-col">
+      <div class="arr-i">→</div>
+      <div class="arr-i">→</div>
+      <div class="arr-i">→</div>
+      <div class="arr-i">→</div>
+      <div class="arr-i">→</div>
+    </div>
+    <div>
+      <div class="ba-col-head after-h">После</div>
+      <div class="ba-row"><div class="ba-lbl">Время производства статьи</div><div class="ba-val good-v">40–60 мин</div></div>
+      <div class="ba-row"><div class="ba-lbl">Реакция на инфоповод</div><div class="ba-val good-v">В день</div></div>
+      <div class="ba-row"><div class="ba-lbl">Охват площадок / инфоповод</div><div class="ba-val good-v">5–7</div></div>
+      <div class="ba-row"><div class="ba-lbl">Мониторинг мероприятий</div><div class="ba-val good-v">49 запросов</div></div>
+      <div class="ba-row"><div class="ba-lbl">Фактчек</div><div class="ba-val good-v">Автоматический</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7: CLOSING -->
+<section class="slide" id="s6" data-label="Итог" style="opacity:1;transform:none;">
+  <div id="closing">
+    <div class="s-chip chip-purple" style="margin-bottom:32px">06 — Итог</div>
+    <h2 class="closing-h"><span class="grad-text">Голос эксперта.</span><br>Скорость ИИ.<br>Качество живого.</h2>
+    <p class="closing-sub">Система воспроизводима для любого публичного спикера с накопленным массивом материалов. Архитектура — под класс задач, не под конкретного человека.</p>
+    <div class="pills">
+      <div class="pill">→ Телеграм-бот с голосовым вводом</div>
+      <div class="pill">→ Автопубликация после одобрения</div>
+      <div class="pill">→ Мультиэксперт</div>
+    </div>
+    <div class="contact-block">
+      <div class="contact-lbl">Контакт</div>
+      <a class="contact-email" href="mailto:kukus.popov@yandex.ru">kukus.popov@yandex.ru</a>
+    </div>
+  </div>
+</section>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const navLinks = document.getElementById('navLinks');
+
+slides.forEach((slide, i) => {
+  const btn = document.createElement('div');
+  btn.className = 'nav-link';
+  btn.textContent = slide.dataset.label || i;
+  btn.onclick = () => slide.scrollIntoView({ behavior: 'smooth' });
+  navLinks.appendChild(btn);
+});
+
+const btns = document.querySelectorAll('.nav-link');
+
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      const idx = [...slides].indexOf(e.target);
+      btns.forEach((b, i) => b.classList.toggle('active', i === idx));
+    }
+  });
+}, { threshold: 0.15 });
+
+slides.forEach(s => io.observe(s));
+</script>
+</body>
+</html>
